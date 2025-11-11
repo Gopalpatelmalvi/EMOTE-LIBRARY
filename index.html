@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emote Code Search</title>
+    <style>
+        /* Hide Blogger Navbar */
+        .navbar, .navbar-fixed-top, .navbar-fixed-bottom {
+            display: none !important;
+        }
+        
+        /* Main Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            color: white;
+            min-height: 100vh;
+            padding: 10px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 15px;
+            padding: 10px;
+        }
+        
+        h1 {
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+        
+        .team-section {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            padding: 10px;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .team-section h3 {
+            margin-bottom: 8px;
+            font-size: 1rem;
+        }
+        
+        .uid-input {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        #uidInput {
+            width: 200px;
+            padding: 6px 10px;
+            border: none;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            outline: none;
+        }
+        
+        #saveUid {
+            padding: 6px 12px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: background 0.3s;
+        }
+        
+        #saveUid:hover {
+            background: #45a049;
+        }
+        
+        .search-container {
+            display: flex;
+            justify-content: center;
+            margin: 10px 0;
+        }
+        
+        #searchInput {
+            width: 70%;
+            padding: 8px 15px;
+            border: none;
+            border-radius: 50px 0 0 50px;
+            font-size: 0.9rem;
+            outline: none;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        #searchButton {
+            padding: 8px 20px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 0 50px 50px 0;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: background 0.3s;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        #searchButton:hover {
+            background: #45a049;
+        }
+        
+        .emote-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 8px;
+            margin-top: 10px;
+        }
+        
+        .emote-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 10px;
+            text-align: center;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            cursor: pointer;
+            min-height: 140px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .emote-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
+        }
+        
+        .emote-name {
+            font-weight: bold;
+            font-size: 0.75rem;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            height: 16px;
+        }
+        
+        .emote-id {
+            font-size: 0.65rem;
+            color: #ddd;
+            margin-bottom: 8px;
+            height: 14px;
+        }
+        
+        .emote-icon {
+            width: 60px;
+            height: 60px;
+            margin: 0 auto 8px;
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            border-radius: 6px;
+            background-color: rgba(255, 255, 255, 0.1);
+            flex-shrink: 0;
+            transition: transform 0.3s ease;
+        }
+        
+        .emote-card:hover .emote-icon {
+            transform: scale(1.1);
+        }
+        
+        .copy-btn {
+            background: linear-gradient(135deg, #2196F3, #1976D2);
+            color: white;
+            border: none;
+            padding: 6px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.7rem;
+            width: 100%;
+            font-weight: bold;
+            letter-spacing: 0.5px;
+        }
+        
+        .copy-btn:hover {
+            background: linear-gradient(135deg, #1976D2, #0D47A1);
+            transform: translateY(-2px);
+        }
+        
+        .notification {
+            position: fixed;
+            bottom: 15px;
+            right: 15px;
+            background: linear-gradient(135deg, #4CAF50, #388E3C);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 8px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
+            display: none;
+            z-index: 1000;
+            font-size: 1.2rem;
+            font-weight: bold;
+            text-align: center;
+            animation: slideIn 0.5s ease;
+        }
+        
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        .no-results {
+            text-align: center;
+            font-size: 1rem;
+            margin-top: 20px;
+            display: none;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+        }
+        
+        @media (max-width: 768px) {
+            .emote-grid {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 6px;
+            }
+            
+            .emote-card {
+                padding: 8px;
+                min-height: 130px;
+            }
+            
+            .emote-icon {
+                width: 50px;
+                height: 50px;
+            }
+            
+            .emote-name {
+                font-size: 0.7rem;
+                height: 14px;
+            }
+            
+            .emote-id {
+                font-size: 0.6rem;
+                height: 12px;
+            }
+            
+            #searchInput {
+                width: 65%;
+                padding: 6px 12px;
+            }
+            
+            #searchButton {
+                padding: 6px 15px;
+            }
+            
+            .uid-input {
+                flex-direction: column;
+                gap: 5px;
+            }
+            
+            #uidInput {
+                width: 90%;
+            }
+        }
+        
+        @media (min-width: 1200px) {
+            .emote-grid {
+                grid-template-columns: repeat(6, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Emote Code Search</h1>
+        </header>
+        
+        <div class="team-section">
+            <h3>TEAM SECTION - Enter Your UID</h3>
+            <div class="uid-input">
+                <input type="text" id="uidInput" placeholder="Enter your UID (e.g., 31874353)">
+                <button id="saveUid">Save UID</button>
+            </div>
+        </div>
+        
+        <div class="search-container">
+            <input type="text" id="searchInput" placeholder="Search emotes...">
+            <button id="searchButton">Search</button>
+        </div>
+        
+        <div class="emote-grid" id="emoteGrid">
+            <!-- Emote cards will be generated here -->
+        </div>
+        
+        <div class="no-results" id="noResults">
+            No emotes found.
+        </div>
+    </div>
+    
+    <div class="notification" id="notification">
+        CODE COPIED!
+    </div>
+
+    <script>
+        // Emote data - combined existing and new emotes, removing duplicates
+        const emotes = [
+            // Existing emotes
+            { name: "ak", id: "909000063" },
+            { name: "m1014", id: "909000081" },
+            { name: "m10142", id: "909039011" },
+            { name: "xm8", id: "909000085" },
+            { name: "mp40", id: "909000075" },
+            { name: "mp402", id: "909040010" },
+            { name: "ump", id: "909000098" },
+            { name: "prafel", id: "909045001" },
+            { name: "m4", id: "909033001" },
+            { name: "m1887", id: "909035007" },
+            { name: "evo", id: "909051003" },
+            { name: "g18", id: "909038012" },
+            { name: "wood", id: "909042008" },
+            { name: "scar", id: "909000068" },
+            { name: "famas", id: "909000090" },
+            { name: "fire", id: "909049012" },
+            { name: "rose", id: "909000010" },
+            { name: "gitar", id: "909048003" },
+            { name: "flag", id: "909048011" },
+            { name: "piano", id: "909048004" },
+            { name: "kela", id: "909049003" },
+            { name: "rocky", id: "909048018" },
+            { name: "bunny", id: "909050011" },
+            { name: "tw", id: "909034009" },
+            { name: "ring", id: "909050009" },
+            { name: "mj", id: "909000131" },
+            { name: "cobra", id: "909000071" },
+            { name: "hm", id: "909050008" },
+            { name: "bike", id: "909051010" },
+            { name: "clap", id: "909049008" },
+            { name: "date", id: "909049006" },
+            { name: "chear", id: "909047003" },
+            { name: "boss", id: "909000014" },
+            { name: "old1", id: "909000006" },
+            { name: "old2", id: "909000008" },
+            { name: "old3", id: "909000011" },
+            { name: "old4", id: "909000017" },
+            { name: "old5", id: "909000020" },
+            { name: "LOL", id: "909000002" },
+            { name: "Throne", id: "909000014" },
+            { name: "Flag", id: "909000034" },
+            { name: "Push", id: "909000012" },
+            { name: "Devil", id: "909000020" },
+            { name: "M10", id: "909000081" },
+            { name: "MP40", id: "909000075" },
+            { name: "SCAR", id: "909000068" },
+            { name: "AK", id: "909000063" },
+            { name: "Welcome", id: "909000062" },
+            { name: "Rich", id: "909000055" },
+            { name: "Famous", id: "909000090" },
+            { name: "XM8", id: "909000085" },
+            { name: "UMP", id: "909000098" },
+            { name: "Woodpecker", id: "909000008" },
+            { name: "Group", id: "909000137" },
+            
+            // New emotes (removing duplicates)
+            { name: "Hello!", id: "909000001" },
+            { name: "Applause", id: "909000004" },
+            { name: "Provoke", id: "909000003" },
+            { name: "Chicken", id: "909000006" },
+            { name: "Dab", id: "909000005" },
+            { name: "Shoot Dance", id: "909000008" },
+            { name: "Arm Wave", id: "909000007" },
+            { name: "Push-up", id: "909000012" },
+            { name: "Mummy Dance", id: "909000011" },
+            { name: "Flowers of Love", id: "909000010" },
+            { name: "Baby Shark", id: "909000009" },
+            { name: "Dangerous Game", id: "909000016" },
+            { name: "Dragon Fist", id: "909000015" },
+            { name: "Shuffling", id: "909000013" },
+            { name: "Threaten", id: "909000018" },
+            { name: "Jaguar Dance", id: "909000017" },
+            { name: "Devil's Move", id: "909000020" },
+            { name: "Shake With Me", id: "909000019" },
+            { name: "Battle Dance", id: "909000024" },
+            { name: "Wiggle walk", id: "909000023" },
+            { name: "Moon Flip", id: "909000022" },
+            { name: "Furious Slam", id: "909000021" },
+            { name: "Crane Kick", id: "909000028" },
+            { name: "Glorious Spin", id: "909000027" },
+            { name: "Shake It Up", id: "909000026" },
+            { name: "High Five", id: "909000025" },
+            { name: "Soul Shaking", id: "909000033" },
+            { name: "Selfie", id: "909000032" },
+            { name: "Jig Dance", id: "909000031" },
+            { name: "Party Dance", id: "909000029" },
+            { name: "Death glare", id: "909000037" },
+            { name: "Top DJ", id: "909000036" },
+            { name: "yo yo", id: "909000035" },
+            { name: "Pirate's Flag", id: "909000034" },
+            { name: "Kongfu", id: "909000041" },
+            { name: "Break dance", id: "909000040" },
+            { name: "Eat my dust", id: "909000039" },
+            { name: "Power of money", id: "909000038" },
+            { name: "Fancy Hands", id: "909000049" },
+            { name: "Why? Oh Why?", id: "909000048" },
+            { name: "Bring It On!", id: "909000047" },
+            { name: "Bon Appetit", id: "909000042" },
+            { name: "Captain Booyah", id: "909000058" },
+            { name: "Dust Off", id: "909000057" },
+            { name: "Make It Rain", id: "909000056" },
+            { name: "Lasso", id: "909000054" },
+            { name: "Challenge On!", id: "909000053" },
+            { name: "Doggie", id: "909000052" },
+            { name: "Piece of Cake", id: "909000062" },
+            { name: "Let's Go!", id: "909000059" },
+            { name: "Bhangra", id: "909000061" },
+            { name: "Sii!", id: "909000066" },
+            { name: "The Victor", id: "909000065" },
+            { name: "I'm Saitama!", id: "909000064" },
+            { name: "Triple Kicks", id: "909000070" },
+            { name: "Top Scorer", id: "909000069" },
+            { name: "Feeding Time", id: "909000068" },
+            { name: "Obliteration", id: "909000067" },
+            { name: "The Biker cobra", id: "909000074" },
+            { name: "Ground Punch cobra", id: "909000073" },
+            { name: "Predator Pulse cobra", id: "909000072" },
+            { name: "Booyah! Balloon", id: "909000078" },
+            { name: "Stage Time", id: "909000077" },
+            { name: "One-Finger Pushup", id: "909000076" },
+            { name: "Good Game", id: "909000082" },
+            { name: "FFWS 2021", id: "909000080" },
+            { name: "More Practice", id: "909000079" },
+            { name: "I heart you", id: "909000045" },
+            { name: "Reanimation Jutsu", id: "909050002" },
+            { name: "Halo of Music", id: "909000137" },
+            { name: "Rock Paper Scissors", id: "909000135" },
+            { name: "Sick Moves", id: "909000125" },
+            { name: "Neon Sign", id: "909037009" },
+            { name: "Dance of Constellation", id: "909037003" },
+            { name: "Flying Saucer", id: "909035006" },
+            { name: "Flaming Groove", id: "909034003" },
+            { name: "Chromatic Pop Dance", id: "909040005" },
+            { name: "Sonorous Steps", id: "909040003" },
+            { name: "Crimson Tunes", id: "909039013" },
+            { name: "Be My Valentine", id: "909038004" },
+            { name: "Harmonious Paradox", id: "909044006" },
+            { name: "Hello! Frostfire Style", id: "909042013" },
+            { name: "Stir-Fry Frostfire", id: "909042001" },
+            { name: "Raining Coins", id: "909049007" },
+            { name: "To the Rescue", id: "909048001" },
+            { name: "Aurora Iridescence", id: "909047002" },
+            { name: "Naatu Naatu", id: "909045016" },
+            { name: "Blade from Heart", id: "909050013" },
+            
+            // New emotes from your list
+            { name: "evo p90", id: "909049010" },
+            { name: "evo m60", id: "909051003" },
+            { name: "evo mp5", id: "909033002" },
+            { name: "evo groza", id: "909041005" },
+            { name: "thompson evo", id: "909038010" },
+            { name: "evo M10 red", id: "909039011" },
+            { name: "evo mp40 blue", id: "909040010" },
+            { name: "evo m10 green", id: "909000081" },
+            { name: "evo xm8", id: "909000085" },
+            { name: "evo ak", id: "909000063" },
+            { name: "evo mp40", id: "909000075" },
+            { name: "evo m4A1", id: "909033001" },
+            { name: "evo famas", id: "909000090" },
+            { name: "evo scar", id: "909000068" },
+            { name: "evo ump", id: "909000098" },
+            { name: "evo m18", id: "909035007" },
+            { name: "evo fist", id: "909037011" },
+            { name: "evo g18", id: "909038012" },
+            { name: "evo AN94", id: "909035012" },
+            { name: "evo Woodpecker", id: "909042008" },
+            { name: "puffy ride", id: "909051014" },
+            { name: "circle", id: "909050009" },
+            { name: "petals", id: "909051013" },
+            { name: "bow", id: "909051012" },
+            { name: "motorbike", id: "909051010" },
+            { name: "shower", id: "909051004" },
+            { name: "dream", id: "909051002" },
+            { name: "angelic", id: "909051001" },
+            { name: "paint", id: "909048015" },
+            { name: "sword", id: "909044015" },
+            { name: "flar", id: "909041008" },
+            { name: "owl", id: "909049003" },
+            { name: "thor", id: "909050008" },
+            { name: "bigdill", id: "909049001" },
+            { name: "cs gm", id: "909041013" },
+            { name: "map read", id: "909050014" },
+            { name: "tomato", id: "909050015" },
+            { name: "ninja summon", id: "909050002" },
+            { name: "100 lvl", id: "909042007" },
+            { name: "auraboat", id: "909050028" },
+            { name: "flying guns", id: "909049012" },
+            { name: "I heart you", id: "909000045" },
+            { name: "pirate flag", id: "909000034" },
+            { name: "push up", id: "909000012" },
+            { name: "devil move", id: "909000020" },
+            { name: "shoot dance", id: "909000008" },
+            { name: "chicken", id: "909000006" },
+            { name: "THRONE", id: "909000014" },
+            { name: "rose", id: "909000010" },
+            { name: "valentine heart", id: "909038004" },
+            { name: "rampage book", id: "909034001" },
+            { name: "guild flag", id: "909049017" },
+            { name: "fish", id: "909040004" },
+            { name: "inosuke", id: "909041003" },
+            { name: "br grandmaster", id: "909041012" }
+        ];
+
+        // Remove duplicates based on ID
+        const uniqueEmotes = [];
+        const idSet = new Set();
+        
+        for (const emote of emotes) {
+            if (!idSet.has(emote.id)) {
+                idSet.add(emote.id);
+                uniqueEmotes.push(emote);
+            }
+        }
+
+        // DOM elements
+        const emoteGrid = document.getElementById('emoteGrid');
+        const searchInput = document.getElementById('searchInput');
+        const searchButton = document.getElementById('searchButton');
+        const notification = document.getElementById('notification');
+        const noResults = document.getElementById('noResults');
+        const uidInput = document.getElementById('uidInput');
+        const saveUid = document.getElementById('saveUid');
+
+        // Load saved UID from localStorage
+        let userUid = localStorage.getItem('userUid') || '123';
+        uidInput.value = userUid;
+
+        // Function to display emotes
+        function displayEmotes(emotesToShow) {
+            emoteGrid.innerHTML = '';
+            
+            if (emotesToShow.length === 0) {
+                noResults.style.display = 'block';
+                return;
+            }
+            
+            noResults.style.display = 'none';
+            
+            emotesToShow.forEach(emote => {
+                const emoteCard = document.createElement('div');
+                emoteCard.className = 'emote-card';
+                
+                emoteCard.innerHTML = `
+                    <div class="emote-icon" style="background-image: url('https://iconapi.wasmer.app/${emote.id}')"></div>
+                    <div class="emote-name">${emote.name}</div>
+                    <div class="emote-id">${emote.id}</div>
+                    <button class="copy-btn" data-id="${emote.id}">Copy</button>
+                `;
+                
+                emoteGrid.appendChild(emoteCard);
+                
+                // Add click event to copy button
+                const copyBtn = emoteCard.querySelector('.copy-btn');
+                copyBtn.addEventListener('click', function(e) {
+                    e.stopPropagation(); // Prevent triggering the card click event
+                    copyToClipboard(emote.id);
+                });
+                
+                // Add click event to the entire card
+                emoteCard.addEventListener('click', function() {
+                    copyToClipboard(emote.id);
+                });
+            });
+        }
+
+        // Function to copy emote code to clipboard
+        function copyToClipboard(emoteId) {
+            const textToCopy = `!e ${userUid} ${emoteId}`;
+            navigator.clipboard.writeText(textToCopy).then(() => {
+                // Show notification for 5 seconds with bold text
+                notification.style.display = 'block';
+                setTimeout(() => {
+                    notification.style.display = 'none';
+                }, 5000);
+            });
+        }
+
+        // Function to filter emotes based on search
+        function filterEmotes() {
+            const searchTerm = searchInput.value.toLowerCase().trim();
+            
+            if (searchTerm === '') {
+                displayEmotes(uniqueEmotes);
+                return;
+            }
+            
+            const filteredEmotes = uniqueEmotes.filter(emote => 
+                emote.name.toLowerCase().includes(searchTerm) || 
+                emote.id.includes(searchTerm)
+            );
+            
+            displayEmotes(filteredEmotes);
+        }
+
+        // Save UID function
+        function saveUserId() {
+            const newUid = uidInput.value.trim();
+            if (newUid) {
+                userUid = newUid;
+                localStorage.setItem('userUid', newUid);
+                alert('UID saved successfully!');
+            } else {
+                alert('Please enter a valid UID');
+            }
+        }
+
+        // Event listeners
+        searchButton.addEventListener('click', filterEmotes);
+        searchInput.addEventListener('keyup', function(e) {
+            if (e.key === 'Enter') {
+                filterEmotes();
+            }
+        });
+        saveUid.addEventListener('click', saveUserId);
+
+        // Initial display of all emotes - INSTANT LOADING
+        displayEmotes(uniqueEmotes);
+    </script>
+</body>
+</html>
